@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Blog - Textos</title>
+  <style>
+    :root{
+      --bg:#f8f9fa;
+      --primary:#0d6efd;
+      --muted:#6c757d;
+      --danger:#dc3545;
+      --success:#198754;
+      --card:#ffffff;
+      --border:#e0e0e0;
+      --shadow: 0 2px 6px rgba(0,0,0,0.06);
+      --max-width:900px;
+      --gap:12px;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+
+    html,body{height:100%; margin:0; background:var(--bg); color:#222;}
+    .page{min-height:100%; display:flex; flex-direction:column; align-items:center;}
+    header{width:100%; background:#222; color:#fff; padding:14px 16px; box-shadow:var(--shadow);}
+    .header-inner{max-width:var(--max-width); margin:0 auto; display:flex; align-items:center; gap:12px;}
+    .brand{font-weight:700; font-size:1.1rem;}
+    .btn{display:inline-block; padding:8px 12px; border-radius:6px; cursor:pointer; border:0; font-weight:600;}
+    .btn-primary{background:var(--primary); color:#fff;}
+    .btn-secondary{background:#6c757d; color:#fff;}
+    .btn-danger{background:var(--danger); color:#fff;}
+    .btn-ghost{background:transparent; color:#222; border:1px solid transparent;}
+    main{width:100%; max-width:var(--max-width); margin:20px auto; padding:0 16px; flex:1 0 auto;}
+    .grid{display:grid; grid-template-columns:1fr 380px; gap:20px;}
+    @media (max-width:900px){ .grid{grid-template-columns:1fr; } .aside{order:2;} }
+
+    /* Lista */
+    .card{background:var(--card); border:1px solid var(--border); border-radius:8px; padding:14px; box-shadow:var(--shadow);}
+    .post{border-bottom:1px dashed #eee; padding:12px 0;}
+    .post:last-child{border-bottom:0;}
+    .post h3{margin:0 0 6px 0; font-size:1.05rem; display:flex; align-items:center; gap:8px;}
+    .badge{padding:4px 8px; border-radius:6px; font-size:0.8rem; font-weight:700;}
+    .badge-warning{background:#ffc107; color:#222;}
+    .meta{color:var(--muted); font-size:0.9rem; margin-bottom:8px;}
+    .post p{margin:0 0 8px 0; white-space:pre-wrap; line-height:1.4;}
+
+    .actions{display:flex; gap:8px; margin-top:6px;}
+    .small{font-size:0.85rem; color:var(--muted);}
+
+    /* Form */
+    .form-wrap{position:sticky; top:20px;}
+    form .field{display:flex; flex-direction:column; gap:6px; margin-bottom:12px;}
+    label{font-weight:600; font-size:0.95rem;}
+    input[type="text"], input[type="date"], textarea{
+      padding:10px; border-radius:6px; border:1px solid var(--border); background:#fff; font-size:0.95rem;
+    }
+    textarea{min-height:120px; resize:vertical;}
+    .invalid{border-color:var(--danger); box-shadow:0 0 0 3px rgba(220,53,69,0.06);}
+    .feedback{color:var(--danger); font-size:0.85rem; display:none;}
+    .feedback.show{display:block;}
+
+    .msg{padding:10px; border-radius:6px; margin-top:10px; font-weight:600;}
+    .msg.success{background:rgba(25,135,84,0.12); color:var(--success); border:1px solid rgba(25,135,84,0.18);}
+    .msg.error{background:rgba(220,53,69,0.08); color:var(--danger); border:1px solid rgba(220,53,69,0.12);}
+
+    footer{width:100%; background:#f1f1f1; padding:12px 16px; text-align:center; font-size:0.95rem; color:var(--muted); margin-top:24px;}
+    .controls{display:flex; gap:8px; align-items:center;}
+    .top-actions{margin-left:auto;}
+    .empty{color:var(--muted); padding:12px 0;}
+
+    /* small helpers */
+    .right{margin-left:auto;}
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="header-inner">
+        <div class="brand">Blog</div>
+        <div class="top-actions right">
+          <button id="btnNovo" class="btn btn-primary">Incluir nova publicação</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="grid">
+        <!-- Lista de posts -->
+        <section id="lista" class="card">
+          <h2 style="margin-top:0;">Textos cadastrados</h2>
+          <div id="postsContainer" aria-live="polite"></div>
+        </section>
+
+        <!-- Formulário (lado direito) -->
+        <aside class="form-wrap">
+          <section id="formCard" class="card" style="display:none;">
+            <h3 id="formTitle">Incluir nova publicação</h3>
+
+            <form id="form" novalidate>
+              <input type="hidden" id="inputId">
+
+              <div class="field">
+                <label for="inputTitulo">Título</label>
+                <input id="inputTitulo" name="titulo" type="text" maxlength="100" />
+                <div id="tituloFeedback" class="feedback">Título é obrigatório.</div>
+              </div>
+
+              <div class="field">
+                <label for="inputAutor">Autor</label>
+                <input id="inputAutor" name="autor" type="text" maxlength="100" />
+                <div id="autorFeedback" class="feedback">Autor é obrigatório.</div>
+              </div>
+
+              <div class="field">
+                <label for="inputData">Data de publicação</label>
+                <input id="inputData" name="dataPublicacao" type="date" />
+                <div id="dataFeedback" class="feedback">Data é obrigatória.</div>
+                <div id="naoPublicado" class="small" style="color:#b02a37; font-weight:700;"></div>
+              </div>
+
+              <div class="field">
+                <label for="inputTexto">Texto</label>
+                <textarea id="inputTexto" name="texto" rows="6"></textarea>
+                <div id="textoFeedback" class="feedback">Texto é obrigatório e deve ter no mínimo 10 caracteres.</div>
+              </div>
+
+              <div style="display:flex; gap:8px; align-items:center;">
+                <button type="submit" class="btn btn-primary" id="btnSalvar">Salvar</button>
+                <button type="button" class="btn btn-secondary" id="btnCancelar">Cancelar</button>
+                <div id="formMsg" style="flex:1"></div>
+              </div>
+
+              <div id="successMsg" class="msg success" style="display:none;">Salvo com sucesso.</div>
+              <div id="errorMsg" class="msg error" style="display:none;">Erro ao salvar. Tente novamente.</div>
+            </form>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <footer>
+      <span>Carlos Eduardo / Felipe Poli / STADSCAS3NA-2503-002753 / 2025</span>
+    </footer>
+  </div>
+
+  <script>
+    // Ajuste a base da API se necessário
+    const API_BASE = 'http://localhost:8080/posts';
+
+    // Elementos
+    const btnNovo = document.getElementById('btnNovo');
+    const formCard = document.getElementById('formCard');
+    const form = document.getElementById('form');
+    const inputId = document.getElementById('inputId');
+    const inputTitulo = document.getElementById('inputTitulo');
+    const inputAutor = document.getElementById('inputAutor');
+    const inputData = document.getElementById('inputData');
+    const inputTexto = document.getElementById('inputTexto');
+    const postsContainer = document.getElementById('postsContainer');
+    const btnCancelar = document.getElementById('btnCancelar');
+    const formTitle = document.getElementById('formTitle');
+    const naoPublicado = document.getElementById('naoPublicado');
+
+    const tituloFeedback = document.getElementById('tituloFeedback');
+    const autorFeedback = document.getElementById('autorFeedback');
+    const dataFeedback = document.getElementById('dataFeedback');
+    const textoFeedback = document.getElementById('textoFeedback');
+
+    const successMsg = document.getElementById('successMsg');
+    const errorMsg = document.getElementById('errorMsg');
+
+    // Utilitários
+    function dataHojeLocal(){
+      const hoje = new Date();
+      const ano = hoje.getFullYear();
+      const mes = String(hoje.getMonth()+1).padStart(2,'0');
+      const dia = String(hoje.getDate()).padStart(2,'0');
+      return `${ano}-${mes}-${dia}`;
+    }
+
+    function escapeHtml(str = ''){
+      return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    // Mostrar formulário para novo
+    btnNovo.addEventListener('click', () => {
+      openFormForNew();
+    });
+
+    btnCancelar.addEventListener('click', () => {
+      closeForm();
+    });
+
+    function openFormForNew(){
+      formTitle.textContent = 'Incluir nova publicação';
+      form.reset();
+      inputId.value = '';
+      clearValidation();
+      successMsg.style.display = 'none';
+      errorMsg.style.display = 'none';
+      setDataMinima();
+      formCard.style.display = 'block';
+      inputTitulo.focus();
+    }
+
+    function openFormForEdit(post){
+      formTitle.textContent = `Alterar publicação - ID ${post.id}`;
+      inputId.value = post.id;
+      inputTitulo.value = post.titulo || '';
+      inputAutor.value = post.autor || '';
+      inputData.value = post.dataPublicacao || dataHojeLocal();
+      inputTexto.value = post.texto || '';
+      clearValidation();
+      successMsg.style.display = 'none';
+      errorMsg.style.display = 'none';
+      verificarDataCampo();
+      formCard.style.display = 'block';
+      inputTitulo.focus();
+    }
+
+    function closeForm(){
+      formCard.style.display = 'none';
+      form.reset();
+      clearValidation();
+      naoPublicado.textContent = '';
+    }
+
+    function setDataMinima(){
+      const hoje = dataHojeLocal();
+      inputData.min = hoje;
+      inputData.value = hoje;
+      verificarDataCampo();
+    }
+
+    function verificarDataCampo(){
+      const val = inputData.value;
+      const hoje = dataHojeLocal();
+      if(val && val > hoje){
+        naoPublicado.textContent = 'NÃO PUBLICADO';
+      } else {
+        naoPublicado.textContent = '';
+      }
+    }
+
+    inputData.addEventListener('change', verificarDataCampo);
+
+    function clearValidation(){
+      [inputTitulo,inputAutor,inputData,inputTexto].forEach(el => el.classList.remove('invalid'));
+      [tituloFeedback,autorFeedback,dataFeedback,textoFeedback].forEach(f => f.classList.remove('show'));
+      successMsg.style.display = 'none';
+      errorMsg.style.display = 'none';
+    }
+
+    function validarFormulario(){
+      clearValidation();
+      let ok = true;
+      if(!inputTitulo.value.trim()){
+        inputTitulo.classList.add('invalid'); tituloFeedback.classList.add('show'); ok = false;
+      }
+      if(!inputAutor.value.trim()){
+        inputAutor.classList.add('invalid'); autorFeedback.classList.add('show'); ok = false;
+      }
+      const dataVal = inputData.value;
+      if(!dataVal){
+        inputData.classList.add('invalid'); dataFeedback.textContent = 'Data é obrigatória.'; dataFeedback.classList.add('show'); ok = false;
+      }
+      if(!inputTexto.value.trim() || inputTexto.value.trim().length < 10){
+        inputTexto.classList.add('invalid'); textoFeedback.classList.add('show'); ok = false;
+      }
+      return ok;
+    }
+
+    // Carregar posts
+    async function carregarPosts(){
+      postsContainer.innerHTML = '<div class="empty">Carregando...</div>';
+      try{
+        const res = await fetch(API_BASE);
+        if(!res.ok) throw new Error('Erro ao carregar');
+        const dados = await res.json();
+        renderPosts(dados);
+      }catch(e){
+        postsContainer.innerHTML = `<div class="empty" style="color:var(--danger)">Erro ao carregar textos.</div>`;
+      }
+    }
+
+    function renderPosts(lista){
+      if(!Array.isArray(lista) || lista.length === 0){
+        postsContainer.innerHTML = '<div class="empty">Nenhum texto cadastrado.</div>';
+        return;
+      }
+      postsContainer.innerHTML = '';
+      const hoje = dataHojeLocal();
+
+      lista.forEach(post => {
+        const publicado = post.dataPublicacao && post.dataPublicacao <= hoje;
+        const div = document.createElement('div');
+        div.className = 'post';
+        const badge = !publicado ? `<span class="badge badge-warning">NÃO PUBLICADO</span>` : '';
+        div.innerHTML = `
+          <h3>${escapeHtml(post.titulo || '')} ${badge}</h3>
+          <div class="meta"><strong>Autor:</strong> ${escapeHtml(post.autor || '')} &nbsp;|&nbsp; <strong>Data:</strong> ${escapeHtml(post.dataPublicacao || '')}</div>
+          <p>${escapeHtml(post.texto || '')}</p>
+          <div class="actions">
+            <button class="btn btn-ghost" data-action="editar" data-id="${post.id}">Alterar</button>
+            <button class="btn btn-danger" data-action="excluir" data-id="${post.id}">Excluir</button>
+          </div>
+        `;
+        postsContainer.appendChild(div);
+      });
+
+      // Delegação de eventos para editar/excluir
+      postsContainer.querySelectorAll('button[data-action]').forEach(btn => {
+        btn.addEventListener('click', async (ev) => {
+          const action = btn.getAttribute('data-action');
+          const id = btn.getAttribute('data-id');
+          if(action === 'editar'){
+            // buscar post por id e abrir form preenchido
+            try{
+              const r = await fetch(`${API_BASE}/${id}`);
+              if(!r.ok) throw new Error('Não encontrado');
+              const p = await r.json();
+              openFormForEdit(p);
+            }catch(err){
+              alert('Erro ao obter publicação para edição.');
+            }
+          } else if(action === 'excluir'){
+            if(!confirm('Deseja continuar?')) return;
+            try{
+              const r = await fetch(`${API_BASE}/${id}`, { method: 'DELETE' });
+              if(r.status === 204){
+                alert('Publicação excluída com sucesso.');
+                carregarPosts();
+              } else {
+                alert('Erro ao excluir publicação.');
+              }
+            }catch(err){
+              alert('Erro ao excluir publicação.');
+            }
+          }
+        });
+      });
+    }
+
+    // Envio do formulário (POST ou PUT)
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      successMsg.style.display = 'none';
+      errorMsg.style.display = 'none';
+
+      if(!validarFormulario()) return;
+
+      const payload = {
+        titulo: inputTitulo.value.trim(),
+        autor: inputAutor.value.trim(),
+        dataPublicacao: inputData.value,
+        texto: inputTexto.value.trim()
+      };
+
+      const id = inputId.value;
+      const url = id ? `${API_BASE}/${id}` : API_BASE;
+      const method = id ? 'PUT' : 'POST';
+
+      try{
+        const res = await fetch(url, {
+          method,
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify(payload)
+        });
+
+        if(res.ok || res.status === 201 || res.status === 204){
+          successMsg.style.display = 'block';
+          successMsg.textContent = id ? 'Alteração salva com sucesso.' : 'Publicação incluída com sucesso.';
+          // atualizar lista e fechar form
+          await carregarPosts();
+          setTimeout(() => {
+            closeForm();
+          }, 700);
+        } else if(res.status === 400){
+          // tentar ler mensagens de validação do backend
+          const err = await res.json().catch(()=>null);
+          errorMsg.style.display = 'block';
+          errorMsg.textContent = err && typeof err === 'object' ? JSON.stringify(err) : 'Erro de validação.';
+        } else {
+          throw new Error('Erro ao salvar');
+        }
+      }catch(err){
+        errorMsg.style.display = 'block';
+        errorMsg.textContent = 'Erro ao salvar. Tente novamente.';
+      }
+    });
+
+    // Inicialização
+    window.addEventListener('load', () => {
+      carregarPosts();
+      // prepara form com data mínima
+      setDataMinima();
+    });
+
+    // Expor função para setDataMinima (usada internamente)
+    function setDataMinima(){
+      const hoje = dataHojeLocal();
+      inputData.min = hoje;
+      if(!inputData.value) inputData.value = hoje;
+      verificarDataCampo();
+    }
+  </script>
+</body>
+</html>
